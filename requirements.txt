@@ -1,0 +1,7 @@
+flask==2.3.3
+flask-cors==4.0.0
+flask-socketio==5.3.6
+numpy==1.26.4
+pyaudio==0.2.14
+websockets==11.0.3
+python-socketio==5.8.0 

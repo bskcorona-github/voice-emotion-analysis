@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>リアルタイム音声感情分析</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+</head>
+<body>
+    <div class="container">
+        <header class="header">
+            <h1 class="title">
+                <i class="fas fa-microphone-alt"></i>
+                リアルタイム音声感情分析
+            </h1>
+        </header>
+
+        <main class="main-content">
+            <!-- 録音制御セクション -->
+            <section class="control-section">
+                <div class="control-panel">
+                    <button id="startBtn" class="btn btn-primary">
+                        <i class="fas fa-play"></i>
+                        録音開始
+                    </button>
+                    <button id="stopBtn" class="btn btn-danger" disabled>
+                        <i class="fas fa-stop"></i>
+                        録音停止
+                    </button>
+                </div>
+                <div class="status-indicator">
+                    <div id="statusText" class="status-text">待機中</div>
+                    <div id="recordingIndicator" class="recording-indicator"></div>
+                </div>
+            </section>
+
+            <!-- 感情分析結果セクション -->
+            <section class="emotion-section">
+                <h2 class="section-title">感情分析結果</h2>
+                
+                <div class="emotion-grid">
+                    <!-- 中立 -->
+                    <div class="emotion-card" data-emotion="neutrality">
+                        <div class="emotion-icon">
+                            <i class="fas fa-meh"></i>
+                        </div>
+                        <div class="emotion-info">
+                            <h3 class="emotion-name">中立</h3>
+                            <div class="emotion-value">
+                                <span id="neutralityValue">0</span>%
+                            </div>
+                        </div>
+                        <div class="emotion-bar">
+                            <div id="neutralityBar" class="bar-fill"></div>
+                        </div>
+                    </div>
+
+                    <!-- 喜び -->
+                    <div class="emotion-card" data-emotion="happiness">
+                        <div class="emotion-icon">
+                            <i class="fas fa-smile"></i>
+                        </div>
+                        <div class="emotion-info">
+                            <h3 class="emotion-name">喜び</h3>
+                            <div class="emotion-value">
+                                <span id="happinessValue">0</span>%
+                            </div>
+                        </div>
+                        <div class="emotion-bar">
+                            <div id="happinessBar" class="bar-fill"></div>
+                        </div>
+                    </div>
+
+                    <!-- 悲しみ -->
+                    <div class="emotion-card" data-emotion="sadness">
+                        <div class="emotion-icon">
+                            <i class="fas fa-frown"></i>
+                        </div>
+                        <div class="emotion-info">
+                            <h3 class="emotion-name">悲しみ</h3>
+                            <div class="emotion-value">
+                                <span id="sadnessValue">0</span>%
+                            </div>
+                        </div>
+                        <div class="emotion-bar">
+                            <div id="sadnessBar" class="bar-fill"></div>
+                        </div>
+                    </div>
+
+                    <!-- 怒り -->
+                    <div class="emotion-card" data-emotion="anger">
+                        <div class="emotion-icon">
+                            <i class="fas fa-angry"></i>
+                        </div>
+                        <div class="emotion-info">
+                            <h3 class="emotion-name">怒り</h3>
+                            <div class="emotion-value">
+                                <span id="angerValue">0</span>%
+                            </div>
+                        </div>
+                        <div class="emotion-bar">
+                            <div id="angerBar" class="bar-fill"></div>
+                        </div>
+                    </div>
+
+                    <!-- 恐れ -->
+                    <div class="emotion-card" data-emotion="fear">
+                        <div class="emotion-icon">
+                            <i class="fas fa-surprise"></i>
+                        </div>
+                        <div class="emotion-info">
+                            <h3 class="emotion-name">恐れ</h3>
+                            <div class="emotion-value">
+                                <span id="fearValue">0</span>%
+                            </div>
+                        </div>
+                        <div class="emotion-bar">
+                            <div id="fearBar" class="bar-fill"></div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- リアルタイムグラフセクション -->
+            <section class="graph-section">
+                <h2 class="section-title">リアルタイム感情推移</h2>
+                <div class="graph-container">
+                    <canvas id="emotionChart" width="800" height="300"></canvas>
+                </div>
+            </section>
+
+            <!-- 統計情報セクション -->
+            <section class="stats-section">
+                <h2 class="section-title">分析統計</h2>
+                <div class="stats-grid">
+                    <div class="stat-card">
+                        <div class="stat-icon">
+                            <i class="fas fa-clock"></i>
+                        </div>
+                        <div class="stat-info">
+                            <h3 class="stat-name">分析時間</h3>
+                            <div class="stat-value" id="analysisTime">0秒</div>
+                        </div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-icon">
+                            <i class="fas fa-chart-line"></i>
+                        </div>
+                        <div class="stat-info">
+                            <h3 class="stat-name">主要感情</h3>
+                            <div class="stat-value" id="dominantEmotion">-</div>
+                        </div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-icon">
+                            <i class="fas fa-percentage"></i>
+                        </div>
+                        <div class="stat-info">
+                            <h3 class="stat-name">信頼度</h3>
+                            <div class="stat-value" id="confidence">-</div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+        </main>
+
+        <!-- 通知エリア -->
+        <div id="notification" class="notification hidden">
+            <div class="notification-content">
+                <span id="notificationMessage"></span>
+                <button class="notification-close">&times;</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Socket.IO クライアントライブラリ -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/socket.io/4.0.1/socket.io.js"></script>
+    <!-- Chart.js ライブラリ -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <!-- メインJavaScript -->
+    <script src="{{ url_for('static', filename='js/app.js') }}"></script>
+</body>
+</html> 
